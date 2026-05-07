@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hoy es el día</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Tenor+Sans&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --ink: #0f0d0a;
+    --paper: #f5f0e8;
+    --gold: #c9a84c;
+    --gold-light: #e8d5a3;
+    --rust: #8b3a2a;
+    --warm-gray: #9e9589;
+  }
+
+  body {
+    background: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Grain texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 10;
+    opacity: 0.4;
+  }
+
+  /* Ambient light */
+  .ambient {
+    position: fixed;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,168,76,0.08) 0%, transparent 70%);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation: breathe 6s ease-in-out infinite;
+  }
+
+  @keyframes breathe {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
+    50% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+  }
+
+  .card {
+    position: relative;
+    width: min(520px, 92vw);
+    background: var(--paper);
+    padding: 52px 48px 44px;
+    z-index: 2;
+    opacity: 0;
+    transform: translateY(24px);
+    animation: reveal 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+  }
+
+  @keyframes reveal {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Torn paper edges */
+  .card::before {
+    content: '';
+    position: absolute;
+    top: -3px; left: 0; right: 0;
+    height: 6px;
+    background: var(--paper);
+    clip-path: polygon(0% 100%, 2% 0%, 5% 80%, 8% 10%, 11% 90%, 14% 20%, 17% 70%, 20% 0%, 23% 85%, 26% 15%, 29% 75%, 32% 5%, 35% 90%, 38% 25%, 41% 65%, 44% 5%, 47% 95%, 50% 20%, 53% 80%, 56% 10%, 59% 85%, 62% 30%, 65% 70%, 68% 0%, 71% 90%, 74% 20%, 77% 75%, 80% 5%, 83% 85%, 86% 15%, 89% 65%, 92% 0%, 95% 80%, 98% 10%, 100% 100%);
+  }
+  .card::after {
+    content: '';
+    position: absolute;
+    bottom: -3px; left: 0; right: 0;
+    height: 6px;
+    background: var(--paper);
+    clip-path: polygon(0% 0%, 2% 100%, 5% 20%, 8% 90%, 11% 10%, 14% 80%, 17% 30%, 20% 100%, 23% 15%, 26% 85%, 29% 25%, 32% 95%, 35% 10%, 38% 75%, 41% 35%, 44% 95%, 47% 5%, 50% 80%, 53% 20%, 56% 90%, 59% 15%, 62% 70%, 65% 30%, 68% 100%, 71% 10%, 74% 80%, 77% 25%, 80% 95%, 83% 15%, 86% 85%, 89% 35%, 92% 100%, 95% 20%, 98% 90%, 100% 0%);
+  }
+
+  .top-rule {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadein 0.8s ease 0.9s forwards;
+  }
+
+  .rule-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+  }
+
+  .rule-diamond {
+    width: 6px;
+    height: 6px;
+    background: var(--gold);
+    transform: rotate(45deg);
+    flex-shrink: 0;
+  }
+
+  .date-label {
+    font-family: 'Tenor Sans', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    color: var(--warm-gray);
+    text-transform: uppercase;
+    text-align: center;
+    margin-bottom: 6px;
+    opacity: 0;
+    animation: fadein 0.8s ease 1s forwards;
+  }
+
+  .headline {
+    font-size: clamp(38px, 9vw, 56px);
+    font-weight: 300;
+    color: var(--ink);
+    line-height: 1.0;
+    letter-spacing: -0.01em;
+    margin-bottom: 4px;
+    opacity: 0;
+    animation: fadein 0.8s ease 1.1s forwards;
+  }
+
+  .headline em {
+    font-style: italic;
+    color: var(--rust);
+  }
+
+  .sub-headline {
+    font-family: 'Tenor Sans', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadein 0.8s ease 1.2s forwards;
+  }
+
+  .divider {
+    width: 40px;
+    height: 2px;
+    background: var(--gold);
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: expandline 0.8s ease 1.3s forwards;
+  }
+
+  @keyframes expandline {
+    from { width: 0; opacity: 0; }
+    to { width: 40px; opacity: 1; }
+  }
+
+  .body-text {
+    font-size: 16px;
+    font-weight: 300;
+    color: #3a3530;
+    line-height: 1.75;
+    margin-bottom: 32px;
+  }
+
+  .body-text p {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+
+  .body-text p:nth-child(1) { animation: slidein 0.7s ease 1.4s forwards; }
+  .body-text p:nth-child(2) { animation: slidein 0.7s ease 1.55s forwards; }
+  .body-text p:nth-child(3) { animation: slidein 0.7s ease 1.7s forwards; }
+  .body-text p:nth-child(4) { animation: slidein 0.7s ease 1.85s forwards; }
+  .body-text p:nth-child(5) { animation: slidein 0.7s ease 2.0s forwards; }
+  .body-text p:nth-child(6) { animation: slidein 0.7s ease 2.15s forwards; }
+
+  @keyframes slidein {
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .highlight {
+    font-style: italic;
+    color: var(--rust);
+    font-weight: 400;
+  }
+
+  .closing {
+    font-family: 'Tenor Sans', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--ink);
+    font-weight: 400;
+    opacity: 0;
+    animation: fadein 1s ease 2.4s forwards;
+  }
+
+  .bottom-ornament {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 28px;
+    opacity: 0;
+    animation: fadein 0.8s ease 2.6s forwards;
+  }
+
+  .ornament-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold-light));
+  }
+
+  .ornament-line.right {
+    background: linear-gradient(to left, transparent, var(--gold-light));
+  }
+
+  .ornament-center {
+    font-size: 18px;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  /* Ink stamp effect corner */
+  .stamp {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 44px;
+    height: 44px;
+    border: 1.5px solid rgba(201,168,76,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    animation: fadein 0.8s ease 2.8s forwards;
+  }
+
+  .stamp-inner {
+    font-family: 'Tenor Sans', sans-serif;
+    font-size: 8px;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    text-align: center;
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+
+  @keyframes fadein {
+    to { opacity: 1; }
+  }
+
+  /* Hover subtle effect */
+  .card:hover {
+    box-shadow: 0 0 60px rgba(201,168,76,0.12);
+    transition: box-shadow 0.6s ease;
+  }
+</style>
+</head>
+<body>
+
+<div class="ambient"></div>
+
+<div class="card">
+  <div class="stamp">
+    <div class="stamp-inner">HOY<br>ES<br>EL DÍA</div>
+  </div>
+
+  <div class="top-rule">
+    <div class="rule-line"></div>
+    <div class="rule-diamond"></div>
+    <div class="rule-line"></div>
+  </div>
+
+  <div class="date-label" id="fecha"></div>
+
+  <div class="headline">Hoy es<br><em>el día.</em></div>
+  <div class="sub-headline">Nuevo comienzo · Objetivos cumplidos</div>
+
+  <div class="divider"></div>
+
+  <div class="body-text">
+    <p>No mañana. No "cuando esté listo". <span class="highlight">Hoy.</span></p>
+    <p>Cada acción que tome hoy construye la versión de mí que quiero ser. No necesito perfección — necesito <span class="highlight">movimiento.</span></p>
+    <p>Mis objetivos no son sueños lejanos. Son decisiones que tomo ahora, una acción a la vez.</p>
+    <p>Soy capaz. Soy constante. Soy alguien que <span class="highlight">cumple</span> lo que se propone.</p>
+    <p>Hoy elijo el trabajo sobre la distracción, la disciplina sobre el impulso, mi futuro sobre la comodidad de ahora.</p>
+    <p>Este día <span class="highlight">no se repite.</span> Lo vivo completo.</p>
+  </div>
+
+  <div class="closing">Que empiece.</div>
+
+  <div class="bottom-ornament">
+    <div class="ornament-line"></div>
+    <div class="ornament-center">✦</div>
+    <div class="ornament-line right"></div>
+  </div>
+</div>
+
+<script>
+  const d = new Date();
+  const dias = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  document.getElementById('fecha').textContent =
+    `${dias[d.getDay()]}, ${d.getDate()} de ${meses[d.getMonth()]} · ${d.getFullYear()}`;
+</script>
+
+</body>
+</html>
