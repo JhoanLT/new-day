@@ -12,7 +12,7 @@
   :root {
     --stone:        #0e0c0a;
     --parchment:    #ddd5c4;
-    --parchment-dim:#6e6860;
+    --parchment-dim:#948b7e;
     --bronze:       #b8976a;
     --bronze-dim:   #4a3c2c;
     --ambient-color: rgba(184,151,106,0.08);
@@ -297,6 +297,16 @@
   }
 
   @keyframes fadein { to { opacity: 1; } }
+
+  /* ── Mobile ── */
+  @media (max-width: 480px) {
+    .page      { padding: 52px 20px; }
+    .date      { font-size: 11px; letter-spacing: 0.2em; }
+    .title-hoy { font-size: clamp(16px, 4vw, 20px); }
+    .sub       { font-size: 11px; letter-spacing: 0.22em; }
+    .body      { font-size: 18px; line-height: 2; }
+    .closing   { font-size: 15px; letter-spacing: 0.36em; }
+  }
 </style>
 </head>
 <body>
