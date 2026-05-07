@@ -132,6 +132,13 @@
     border-color: var(--bronze);
   }
 
+  @media (hover: none) and (pointer: coarse) {
+    .lang-toggle, .theme-toggle {
+      width: 44px;
+      height: 44px;
+    }
+  }
+
   /* ── Page ── */
   .page {
     position: relative;
@@ -462,6 +469,15 @@
   const savedLang = localStorage.getItem('lang') || 'es';
   applyLang(translations[savedLang]);
 
+  [toggle, langBtn].forEach(btn => {
+    btn.addEventListener('animationend', () => {
+      btn.style.animation = 'none';
+      btn.style.opacity   = '1';
+    });
+  });
+
+  let currentLang = savedLang;
+
   toggle.addEventListener('click', () => {
     const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     html.setAttribute('data-theme', next);
@@ -470,10 +486,9 @@
   });
 
   langBtn.addEventListener('click', () => {
-    const current = localStorage.getItem('lang') || 'es';
-    const next = current === 'es' ? 'en' : 'es';
-    applyLang(translations[next]);
-    localStorage.setItem('lang', next);
+    currentLang = currentLang === 'es' ? 'en' : 'es';
+    applyLang(translations[currentLang]);
+    localStorage.setItem('lang', currentLang);
   });
 </script>
 
