@@ -104,6 +104,34 @@
     border-color: var(--bronze);
   }
 
+  /* ── Lang toggle ── */
+  .lang-toggle {
+    position: fixed;
+    top: 22px;
+    right: 66px;
+    z-index: 100;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--bronze-dim);
+    background: transparent;
+    color: var(--bronze);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    opacity: 0;
+    animation: fadein 1s ease 3.1s forwards;
+    transition: border-color 0.4s ease, color 0.4s ease;
+  }
+
+  .lang-toggle:hover {
+    border-color: var(--bronze);
+  }
+
   /* ── Page ── */
   .page {
     position: relative;
@@ -311,6 +339,7 @@
 </head>
 <body>
 
+<button class="lang-toggle" id="lang-toggle" aria-label="Change language">EN</button>
 <button class="theme-toggle" id="toggle" aria-label="Cambiar tema">☽</button>
 
 <div class="ambient"></div>
@@ -364,24 +393,87 @@
 </div>
 
 <script>
-  const d = new Date();
-  const dias  = ['DOMINGO','LUNES','MARTES','MIÉRCOLES','JUEVES','VIERNES','SÁBADO'];
-  const meses = ['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
-  document.getElementById('fecha').textContent =
-    `${dias[d.getDay()]} · ${d.getDate()} DE ${meses[d.getMonth()]} · ${d.getFullYear()}`;
+  const translations = {
+    es: {
+      lang: 'es',
+      langBtn: 'EN',
+      title: 'Hoy es el día',
+      titleHoy: 'HOY ES',
+      titleEldia: 'EL DÍA.',
+      sub: 'Nuevo comienzo · Objetivos cumplidos',
+      closing: 'Que empiece.',
+      body: [
+        'No mañana. No "cuando esté listo". <span class="mark">Hoy.</span>',
+        'Cada acción que tome hoy construye la versión de mí que quiero ser. No necesito perfección — necesito <span class="mark">movimiento.</span>',
+        'Mis objetivos no son sueños lejanos. Son decisiones que tomo ahora, una acción a la vez.',
+        'Soy capaz. Soy constante. Soy alguien que <span class="mark">cumple</span> lo que se propone.',
+        'Hoy elijo el trabajo sobre la distracción, la disciplina sobre el impulso, mi futuro sobre la comodidad de ahora.',
+        'Este día <span class="mark">no se repite.</span> Lo vivo completo.'
+      ],
+      days:   ['DOMINGO','LUNES','MARTES','MIÉRCOLES','JUEVES','VIERNES','SÁBADO'],
+      months: ['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'],
+      dateFormat: (day, date, month, year) => `${day} · ${date} DE ${month} · ${year}`
+    },
+    en: {
+      lang: 'en',
+      langBtn: 'ES',
+      title: 'Today is the day',
+      titleHoy: 'TODAY IS',
+      titleEldia: 'THE DAY.',
+      sub: 'New beginning · Goals achieved',
+      closing: 'Let it begin.',
+      body: [
+        'Not tomorrow. Not "when I\'m ready". <span class="mark">Today.</span>',
+        'Every action I take today builds the version of me I want to be. I don\'t need perfection — I need <span class="mark">movement.</span>',
+        'My goals are not distant dreams. They are decisions I make now, one action at a time.',
+        'I am capable. I am consistent. I am someone who <span class="mark">follows through</span> on what they set out to do.',
+        'Today I choose work over distraction, discipline over impulse, my future over the comfort of now.',
+        'This day <span class="mark">will not repeat.</span> I live it fully.'
+      ],
+      days:   ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'],
+      months: ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'],
+      dateFormat: (day, date, month, year) => `${day} · ${month} ${date} · ${year}`
+    }
+  };
+
+  function applyLang(t) {
+    const d = new Date();
+    document.documentElement.lang = t.lang;
+    document.title = t.title;
+    document.getElementById('fecha').textContent =
+      t.dateFormat(t.days[d.getDay()], d.getDate(), t.months[d.getMonth()], d.getFullYear());
+    document.querySelector('.title-hoy').textContent  = t.titleHoy;
+    document.querySelector('.title-eldia').textContent = t.titleEldia;
+    document.querySelector('.sub').textContent = t.sub;
+    document.querySelector('.closing').textContent = t.closing;
+    const paragraphs = document.querySelectorAll('.body p');
+    t.body.forEach((html, i) => { if (paragraphs[i]) paragraphs[i].innerHTML = html; });
+    document.getElementById('lang-toggle').textContent = t.langBtn;
+  }
 
   const html   = document.documentElement;
   const toggle = document.getElementById('toggle');
+  const langBtn = document.getElementById('lang-toggle');
 
-  const saved = localStorage.getItem('theme') || 'dark';
-  html.setAttribute('data-theme', saved);
-  toggle.textContent = saved === 'dark' ? '☽' : '☀';
+  const savedTheme = localStorage.getItem('theme') || 'dark';
+  html.setAttribute('data-theme', savedTheme);
+  toggle.textContent = savedTheme === 'dark' ? '☽' : '☀';
+
+  const savedLang = localStorage.getItem('lang') || 'es';
+  applyLang(translations[savedLang]);
 
   toggle.addEventListener('click', () => {
     const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     html.setAttribute('data-theme', next);
     toggle.textContent = next === 'dark' ? '☽' : '☀';
     localStorage.setItem('theme', next);
+  });
+
+  langBtn.addEventListener('click', () => {
+    const current = localStorage.getItem('lang') || 'es';
+    const next = current === 'es' ? 'en' : 'es';
+    applyLang(translations[next]);
+    localStorage.setItem('lang', next);
   });
 </script>
 
